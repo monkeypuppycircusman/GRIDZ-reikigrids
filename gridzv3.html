@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Gridz · Sacred Geometry Crystal Grids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0612;
+    --bg-mid: #15102a;
+    --bg-card: rgba(28, 22, 50, 0.65);
+    --ink: #f4ecd8;
+    --ink-soft: #b8a98c;
+    --ink-faint: #6b5e7e;
+    --gold: #d4a85a;
+    --gold-bright: #f0c674;
+    --gold-deep: #8a6b2e;
+    --line: rgba(212, 168, 90, 0.18);
+    --line-strong: rgba(212, 168, 90, 0.4);
+    --shadow-mystic: 0 0 60px rgba(212, 168, 90, 0.15);
+    --display: 'Cormorant Garamond', 'Times New Roman', serif;
+    --body: 'Outfit', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    font-family: var(--body);
+    color: var(--ink);
+    background: var(--bg-deep);
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* App layout */
+  .app {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 100%;
+    width: 100%;
+    max-width: 480px;
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .app > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media (max-width: 480px) {
+    .app {
+      border-left: none;
+      border-right: none;
+    }
+  }
+
+  /* Cosmic background */
+  .cosmos {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(89, 56, 140, 0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(140, 56, 89, 0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(20, 15, 40, 0.8) 0%, var(--bg-deep) 70%),
+      var(--bg-deep);
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(244, 236, 216, 0.8), transparent),
+      radial-gradient(1px 1px at 60% 70%, rgba(244, 236, 216, 0.6), transparent),
+      radial-gradient(1px 1px at 80% 20%, rgba(244, 236, 216, 0.7), transparent),
+      radial-gradient(2px 2px at 40% 80%, rgba(212, 168, 90, 0.5), transparent),
+      radial-gradient(1px 1px at 90% 60%, rgba(244, 236, 216, 0.5), transparent),
+      radial-gradient(1px 1px at 10% 90%, rgba(244, 236, 216, 0.6), transparent),
+      radial-gradient(1px 1px at 70% 40%, rgba(244, 236, 216, 0.4), transparent),
+      radial-gradient(2px 2px at 30% 60%, rgba(212, 168, 90, 0.3), transparent);
+    background-size: 100% 100%;
+    animation: twinkle 8s ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+  }
+
+  /* Header */
+  header {
+    padding: 1.25rem 1.5rem 0.75rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+
+  header::before, header::after {
+    content: '✦';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 0.7rem;
+    opacity: 0.6;
+  }
+  header::before { left: 1.5rem; }
+  header::after { right: 1.5rem; }
+
+  .title {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2.25rem;
+    letter-spacing: 0.15em;
+    line-height: 1;
+    color: var(--gold-bright);
+    text-transform: lowercase;
+    font-style: italic;
+  }
+
+  .subtitle {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 0.4rem;
+  }
+
+  /* Grid canvas area */
+  main {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .canvas-wrap {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #grid-canvas {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 1;
+    max-height: 100%;
+    touch-action: none;
+    display: block;
+  }
+
+  /* Grid name badge */
+  .grid-badge {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+    text-align: center;
+    pointer-events: none;
+    text-shadow: 0 0 20px rgba(0,0,0,0.8);
+  }
+
+  .grid-badge .small {
+    display: block;
+    font-family: var(--body);
+    font-style: normal;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.2rem;
+  }
+
+  /* Bottom panel */
+  .panel {
+    background: linear-gradient(to top, rgba(10, 6, 18, 0.98), rgba(21, 16, 42, 0.92));
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 0.85rem 0.5rem;
+    background: none;
+    border: none;
+    color: var(--ink-faint);
+    font-family: var(--body);
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s;
+  }
+
+  .tab.active {
+    color: var(--gold-bright);
+  }
+
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .tab-content {
+    display: none;
+    padding: 1rem 1.25rem 1.5rem;
+    max-height: 38vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-content.active { display: block; }
+
+  /* Crystals grid */
+  .crystals-scroll {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+  }
+
+  .crystal-card {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.55rem 0.3rem 0.45rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    touch-action: none;
+  }
+
+  .crystal-card:active { transform: scale(0.95); }
+
+  .crystal-card.selected {
+    border-color: var(--gold);
+    background: rgba(212, 168, 90, 0.1);
+    box-shadow: 0 0 20px rgba(212, 168, 90, 0.3);
+  }
+
+  .crystal-card svg {
+    width: 38px;
+    height: 38px;
+    display: block;
+    margin: 0 auto 0.3rem;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+  }
+
+  .crystal-card .name {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 0.68rem;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  /* Grid styles list */
+  .grids-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+
+  .grid-option {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.7rem 0.5rem 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .grid-option:active { transform: scale(0.97); }
+
+  .grid-option.active {
+    border-color: var(--gold);
+    background: rgba(212, 168, 90, 0.08);
+  }
+
+  .grid-option svg {
+    width: 38px;
+    height: 38px;
+    display: block;
+    margin: 0 auto 0.4rem;
+  }
+
+  .grid-option .label {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 0.78rem;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  /* Action buttons */
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .btn {
+    padding: 0.7rem 0.5rem;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    color: var(--ink-soft);
+    font-family: var(--body);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+  }
+
+  .btn:active { transform: scale(0.96); }
+
+  .btn:hover {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    background: rgba(212, 168, 90, 0.05);
+  }
+
+  .btn svg { width: 12px; height: 12px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 6, 18, 0.85);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1.5rem;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--bg-mid);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 1.75rem 1.5rem;
+    max-width: 380px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-mystic);
+    position: relative;
+  }
+
+  .modal h2 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 1.5rem;
+    color: var(--gold-bright);
+    margin-bottom: 0.3rem;
+    text-align: center;
+  }
+
+  .modal .modal-sub {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .saved-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .saved-item:hover {
+    border-color: var(--gold);
+  }
+
+  .saved-item .saved-name {
+    flex: 1;
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+
+  .saved-item .saved-meta {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .saved-item .delete-btn {
+    background: none;
+    border: none;
+    color: var(--ink-faint);
+    cursor: pointer;
+    padding: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .saved-item .delete-btn:hover { color: #c97474; }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--ink-faint);
+    font-style: italic;
+    font-family: var(--display);
+  }
+
+  .input {
+    width: 100%;
+    padding: 0.75rem;
+    background: rgba(10, 6, 18, 0.6);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    color: var(--ink);
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 1rem;
+    outline: none;
+    margin-bottom: 1rem;
+  }
+
+  .input:focus { border-color: var(--gold); }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .modal-actions .btn { flex: 1; }
+
+  .btn-primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--bg-deep);
+    font-weight: 500;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-bright);
+    color: var(--bg-deep);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30%;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-mid);
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+    padding: 0.75rem 1.5rem;
+    border-radius: 30px;
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: all 0.4s;
+    pointer-events: none;
+    z-index: 200;
+    box-shadow: var(--shadow-mystic);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Selected info bar */
+  .selected-bar {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: center;
+    border-top: 1px solid var(--line);
+    background: rgba(10, 6, 18, 0.5);
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .selected-bar .crystal-name {
+    color: var(--gold-bright);
+    font-family: var(--display);
+    font-style: italic;
+    text-transform: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+
+  .selected-bar .clear-mode {
+    color: #c97474;
+    font-family: var(--display);
+    font-style: italic;
+    text-transform: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Placed crystal on grid */
+  .placed-crystal {
+    cursor: grab;
+    transition: filter 0.2s;
+    touch-action: none;
+  }
+
+  .placed-crystal:hover {
+    filter: drop-shadow(0 0 12px var(--gold-bright)) brightness(1.15);
+  }
+
+  .placed-crystal.dragging {
+    cursor: grabbing;
+    opacity: 0.5;
+  }
+
+  /* Crystal cards in palette become draggable */
+  .crystal-card {
+    touch-action: none;
+  }
+
+  /* Drag ghost (follows pointer) */
+  .drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    width: 56px;
+    height: 56px;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 0 16px var(--gold-bright));
+    opacity: 0.9;
+    transition: none;
+  }
+
+  /* Highlight node when drag is over it */
+  .grid-node.drag-target {
+    fill: rgba(212, 168, 90, 0.55);
+    stroke: var(--gold-bright);
+    stroke-width: 1.5;
+    r: 18;
+  }
+
+  /* Grid lines styling */
+  .grid-line {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  .grid-node {
+    fill: rgba(212, 168, 90, 0.15);
+    stroke: var(--gold);
+    stroke-width: 0.8;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .grid-node:hover {
+    fill: rgba(212, 168, 90, 0.4);
+    stroke: var(--gold-bright);
+  }
+
+  .grid-node.has-crystal {
+    fill: transparent;
+    stroke: transparent;
+  }
+
+  /* Scrollbar styling */
+  .tab-content::-webkit-scrollbar { width: 4px; }
+  .tab-content::-webkit-scrollbar-track { background: transparent; }
+  .tab-content::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 2px; }
+
+  @media (max-height: 700px) {
+    .title { font-size: 1.75rem; }
+    .subtitle { font-size: 0.55rem; }
+    header { padding: 0.75rem 1.5rem 0.5rem; }
+    .tab-content { max-height: 32vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cosmos"></div>
+<div class="stars"></div>
+
+<div class="app">
+  <header>
+    <h1 class="title">gridz</h1>
+    <p class="subtitle">crystal · sacred geometry</p>
+  </header>
+
+  <main>
+    <div class="canvas-wrap">
+      <div class="grid-badge" id="grid-badge">
+        <span class="small">Grid</span>
+        Flower of Life
+      </div>
+      <svg id="grid-canvas" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+        <defs id="svg-defs"></defs>
+        <g id="grid-layer"></g>
+        <g id="nodes-layer"></g>
+        <g id="crystals-layer"></g>
+      </svg>
+    </div>
+  </main>
+
+  <div class="panel">
+    <div class="selected-bar" id="selected-bar">
+      <span style="opacity:0.6;">Tap or drag a crystal onto the grid</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="crystals">Crystals</button>
+      <button class="tab" data-tab="grids">Grids</button>
+    </div>
+
+    <div class="tab-content active" id="tab-crystals">
+      <div class="crystals-scroll" id="crystals-scroll"></div>
+    </div>
+
+    <div class="tab-content" id="tab-grids">
+      <div class="grids-list" id="grids-list"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="btn-clear" title="Clear grid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        Clear
+      </button>
+      <button class="btn" id="btn-save">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        Save
+      </button>
+      <button class="btn" id="btn-share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        Share
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Save modal -->
+<div class="modal-overlay" id="save-modal">
+  <div class="modal">
+    <h2>Consecrate</h2>
+    <p class="modal-sub">Name your grid</p>
+    <input type="text" class="input" id="save-name" placeholder="Abundance · Healing · Protection" maxlength="40" />
+    <div class="modal-actions">
+      <button class="btn" data-close-modal="save-modal">Cancel</button>
+      <button class="btn btn-primary" id="confirm-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Load modal -->
+<div class="modal-overlay" id="load-modal">
+  <div class="modal">
+    <h2>Your Grids</h2>
+    <p class="modal-sub">Saved compositions</p>
+    <div class="saved-list" id="saved-list"></div>
+    <div class="modal-actions">
+      <button class="btn" data-close-modal="load-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================================================
+   GRIDZ — Crystal Grid Builder
+   =========================================================== */
+
+// ---------- CRYSTAL DEFINITIONS ----------
+// 12 hand-crafted SVG crystals, each with unique facets and color
+const CRYSTALS = [
+  {
+    id: 'amethyst', name: 'Amethyst', color: '#9B6BD8',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_amethyst" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4b3ff"/><stop offset="0.5" stop-color="#9b6bd8"/><stop offset="1" stop-color="#5a3590"/></linearGradient></defs><polygon points="50,10 75,35 65,85 35,85 25,35" fill="url(#g_amethyst)" stroke="#3d2362" stroke-width="1.5"/><polygon points="50,10 75,35 50,42 25,35" fill="#c9a3f5" opacity="0.7"/><polyline points="50,10 50,85" stroke="#3d2362" stroke-width="0.6" opacity="0.5" fill="none"/><polyline points="25,35 50,42 75,35" stroke="#3d2362" stroke-width="0.6" opacity="0.5" fill="none"/></svg>`
+  },
+  {
+    id: 'rose-quartz', name: 'Rose Quartz', color: '#F5A8B8',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd1dc"/><stop offset="0.5" stop-color="#f5a8b8"/><stop offset="1" stop-color="#b06070"/></linearGradient></defs><ellipse cx="50" cy="50" rx="32" ry="36" fill="url(#g_rose)" stroke="#8a4a5a" stroke-width="1.5"/><ellipse cx="42" cy="38" rx="10" ry="14" fill="#ffe0e8" opacity="0.6"/><path d="M30 60 Q 50 75 70 60" stroke="#8a4a5a" stroke-width="0.6" opacity="0.4" fill="none"/></svg>`
+  },
+  {
+    id: 'clear-quartz', name: 'Clear Quartz', color: '#E8F0F5',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_clear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e8f0f5" stop-opacity="0.9"/><stop offset="1" stop-color="#a8b8c8"/></linearGradient></defs><polygon points="50,8 70,30 70,80 50,92 30,80 30,30" fill="url(#g_clear)" stroke="#7a8898" stroke-width="1.5" opacity="0.95"/><polyline points="30,30 50,40 70,30" stroke="#7a8898" stroke-width="0.6" opacity="0.5" fill="none"/><polyline points="50,8 50,92" stroke="#7a8898" stroke-width="0.5" opacity="0.4" fill="none"/><polygon points="50,8 70,30 50,40 30,30" fill="#ffffff" opacity="0.5"/></svg>`
+  },
+  {
+    id: 'citrine', name: 'Citrine', color: '#F5C842',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_citrine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset="0.5" stop-color="#f5c842"/><stop offset="1" stop-color="#a07820"/></linearGradient></defs><polygon points="50,12 78,38 70,82 30,82 22,38" fill="url(#g_citrine)" stroke="#7a5d18" stroke-width="1.5"/><polygon points="50,12 78,38 50,48 22,38" fill="#fff2a8" opacity="0.6"/><polyline points="50,12 50,82" stroke="#7a5d18" stroke-width="0.6" opacity="0.5" fill="none"/></svg>`
+  },
+  {
+    id: 'black-tourmaline', name: 'Black Tourmaline', color: '#2a2530',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_bt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4250"/><stop offset="0.5" stop-color="#2a2530"/><stop offset="1" stop-color="#0a0810"/></linearGradient></defs><polygon points="50,10 72,25 75,80 25,80 28,25" fill="url(#g_bt)" stroke="#000000" stroke-width="1.5"/><polyline points="38,15 38,82" stroke="#5a5260" stroke-width="0.6" opacity="0.7" fill="none"/><polyline points="50,10 50,82" stroke="#5a5260" stroke-width="0.6" opacity="0.7" fill="none"/><polyline points="62,15 62,82" stroke="#5a5260" stroke-width="0.6" opacity="0.7" fill="none"/></svg>`
+  },
+  {
+    id: 'selenite', name: 'Selenite', color: '#FAFAEC',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_sel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fafaec"/><stop offset="1" stop-color="#c8c8b0"/></linearGradient></defs><polygon points="20,40 50,15 80,40 80,75 50,90 20,75" fill="url(#g_sel)" stroke="#9a9a80" stroke-width="1.2"/><polyline points="30,42 30,80" stroke="#b0b098" stroke-width="0.5" opacity="0.6" fill="none"/><polyline points="42,38 42,86" stroke="#b0b098" stroke-width="0.5" opacity="0.6" fill="none"/><polyline points="58,38 58,86" stroke="#b0b098" stroke-width="0.5" opacity="0.6" fill="none"/><polyline points="70,42 70,80" stroke="#b0b098" stroke-width="0.5" opacity="0.6" fill="none"/></svg>`
+  },
+  {
+    id: 'lapis-lazuli', name: 'Lapis Lazuli', color: '#1f3a8a',
+    svg: `<svg viewBox="0 0 100 100"><defs><radialGradient id="g_lapis" cx="0.4" cy="0.4"><stop offset="0" stop-color="#3a5fc8"/><stop offset="0.6" stop-color="#1f3a8a"/><stop offset="1" stop-color="#0a1a4a"/></radialGradient></defs><circle cx="50" cy="50" r="36" fill="url(#g_lapis)" stroke="#0a1a4a" stroke-width="1.5"/><circle cx="38" cy="42" r="3" fill="#f0d060" opacity="0.8"/><circle cx="58" cy="35" r="2" fill="#f0d060" opacity="0.7"/><circle cx="62" cy="58" r="2.5" fill="#f0d060" opacity="0.7"/><circle cx="42" cy="62" r="2" fill="#f0d060" opacity="0.6"/><circle cx="50" cy="55" r="1.5" fill="#ffffff" opacity="0.5"/></svg>`
+  },
+  {
+    id: 'malachite', name: 'Malachite', color: '#0e7c5a',
+    svg: `<svg viewBox="0 0 100 100"><defs><radialGradient id="g_mal" cx="0.5" cy="0.5"><stop offset="0" stop-color="#3eb888"/><stop offset="0.5" stop-color="#0e7c5a"/><stop offset="1" stop-color="#053828"/></radialGradient></defs><ellipse cx="50" cy="50" rx="34" ry="32" fill="url(#g_mal)" stroke="#053828" stroke-width="1.5"/><ellipse cx="50" cy="50" rx="22" ry="20" fill="none" stroke="#053828" stroke-width="1" opacity="0.6"/><ellipse cx="50" cy="50" rx="14" ry="13" fill="none" stroke="#3eb888" stroke-width="0.8" opacity="0.7"/><ellipse cx="50" cy="50" rx="7" ry="6" fill="none" stroke="#053828" stroke-width="0.8" opacity="0.5"/></svg>`
+  },
+  {
+    id: 'carnelian', name: 'Carnelian', color: '#cc4a1f',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_carn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5a"/><stop offset="0.5" stop-color="#cc4a1f"/><stop offset="1" stop-color="#6a2010"/></linearGradient></defs><polygon points="50,12 76,32 76,68 50,88 24,68 24,32" fill="url(#g_carn)" stroke="#6a2010" stroke-width="1.5"/><polygon points="50,12 76,32 50,42 24,32" fill="#ff8a5a" opacity="0.6"/><polyline points="50,12 50,88" stroke="#6a2010" stroke-width="0.5" opacity="0.5" fill="none"/></svg>`
+  },
+  {
+    id: 'obsidian', name: 'Obsidian', color: '#0a0a0f',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_obs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a4a"/><stop offset="0.4" stop-color="#0a0a0f"/><stop offset="1" stop-color="#000000"/></linearGradient></defs><polygon points="50,8 78,32 70,80 30,80 22,32" fill="url(#g_obs)" stroke="#000000" stroke-width="1.5"/><polygon points="50,8 78,32 50,38 22,32" fill="#5a5a6a" opacity="0.5"/><polyline points="50,8 50,80" stroke="#5a5a6a" stroke-width="0.5" opacity="0.6" fill="none"/><polygon points="40,20 45,18 47,30 42,32" fill="#ffffff" opacity="0.15"/></svg>`
+  },
+  {
+    id: 'moonstone', name: 'Moonstone', color: '#dce4f0',
+    svg: `<svg viewBox="0 0 100 100"><defs><radialGradient id="g_moon" cx="0.4" cy="0.35"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#dce4f0"/><stop offset="0.8" stop-color="#a8b8d0"/><stop offset="1" stop-color="#5a6a85"/></radialGradient></defs><circle cx="50" cy="50" r="34" fill="url(#g_moon)" stroke="#5a6a85" stroke-width="1.2"/><ellipse cx="42" cy="40" rx="14" ry="10" fill="#ffffff" opacity="0.5"/><circle cx="62" cy="62" r="6" fill="#a8c0e0" opacity="0.4"/></svg>`
+  },
+  {
+    id: 'tigers-eye', name: "Tiger's Eye", color: '#a06820',
+    svg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_tig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a050"/><stop offset="0.3" stop-color="#a06820"/><stop offset="0.6" stop-color="#5a3810"/><stop offset="0.9" stop-color="#a06820"/><stop offset="1" stop-color="#e0a050"/></linearGradient></defs><ellipse cx="50" cy="50" rx="32" ry="34" fill="url(#g_tig)" stroke="#3a2008" stroke-width="1.5"/><path d="M22 38 Q 50 30 78 38" stroke="#3a2008" stroke-width="0.8" opacity="0.6" fill="none"/><path d="M22 50 Q 50 42 78 50" stroke="#3a2008" stroke-width="0.8" opacity="0.6" fill="none"/><path d="M22 62 Q 50 54 78 62" stroke="#3a2008" stroke-width="0.8" opacity="0.6" fill="none"/></svg>`
+  }
+];
+
+// ---------- GRID DEFINITIONS ----------
+// Each grid: SVG path overlays + node positions where crystals can be placed
+// All coordinates in 600x600 viewBox
+
+const C = 300, R_OUTER = 250;
+
+// Helper for circle around center
+const ring = (cx, cy, r, n, offset = 0) =>
+  Array.from({length: n}, (_, i) => {
+    const a = (Math.PI * 2 * i) / n + offset;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  });
+
+const GRIDS = [
+  {
+    id: 'flower-of-life',
+    name: 'Flower of Life',
+    desc: 'Universal harmony',
+    iconPath: '<circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="14" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="26" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="14" cy="29" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="26" cy="29" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="8" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="32" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/>',
+    build: () => {
+      const r = 75;
+      const lines = [];
+      // 7 main circles
+      const centers = [[C, C], ...ring(C, C, r, 6, -Math.PI/2)];
+      // Plus 12 outer circles for full pattern
+      const outerRing = ring(C, C, r * 2, 6, -Math.PI/2);
+      const sideRing = ring(C, C, r * Math.sqrt(3), 6, -Math.PI/2 + Math.PI/6);
+      [...outerRing, ...sideRing].forEach(c => centers.push(c));
+      centers.forEach(([x, y]) => {
+        lines.push(`<circle cx="${x}" cy="${y}" r="${r}" class="grid-line"/>`);
+      });
+      // Bounding circle
+      lines.push(`<circle cx="${C}" cy="${C}" r="${r * 3}" class="grid-line" opacity="0.3"/>`);
+
+      const nodes = [
+        [C, C],
+        ...ring(C, C, r, 6, -Math.PI/2),
+        ...ring(C, C, r * 2, 6, -Math.PI/2)
+      ];
+      return { lines: lines.join(''), nodes };
+    }
+  },
+  {
+    id: 'seed-of-life',
+    name: 'Seed of Life',
+    desc: 'Beginning, creation',
+    iconPath: '<circle cx="20" cy="20" r="5" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="15" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="25" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="15" cy="27" r="5" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="25" cy="27" r="5" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="10" cy="20" r="5" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="30" cy="20" r="5" fill="none" stroke="currentColor" stroke-width="0.8"/>',
+    build: () => {
+      const r = 90;
+      const centers = [[C, C], ...ring(C, C, r, 6, -Math.PI/2)];
+      const lines = centers.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="${r}" class="grid-line"/>`).join('');
+      return { lines, nodes: centers };
+    }
+  },
+  {
+    id: 'metatrons-cube',
+    name: "Metatron's Cube",
+    desc: 'Divine geometry',
+    iconPath: '<circle cx="20" cy="8" r="2" fill="currentColor"/><circle cx="32" cy="14" r="2" fill="currentColor"/><circle cx="32" cy="26" r="2" fill="currentColor"/><circle cx="20" cy="32" r="2" fill="currentColor"/><circle cx="8" cy="26" r="2" fill="currentColor"/><circle cx="8" cy="14" r="2" fill="currentColor"/><circle cx="20" cy="20" r="2" fill="currentColor"/><line x1="20" y1="8" x2="32" y2="26" stroke="currentColor" stroke-width="0.5"/><line x1="20" y1="8" x2="8" y2="26" stroke="currentColor" stroke-width="0.5"/><line x1="32" y1="14" x2="8" y2="26" stroke="currentColor" stroke-width="0.5"/><line x1="8" y1="14" x2="32" y2="26" stroke="currentColor" stroke-width="0.5"/><line x1="32" y1="14" x2="20" y2="32" stroke="currentColor" stroke-width="0.5"/><line x1="8" y1="14" x2="20" y2="32" stroke="currentColor" stroke-width="0.5"/>',
+    build: () => {
+      const r = 100;
+      const inner = ring(C, C, r, 6, -Math.PI/2);
+      const outer = ring(C, C, r * 2, 6, -Math.PI/2);
+      const allPts = [[C, C], ...inner, ...outer];
+      let lines = '';
+      // Connect every point to every other point
+      for (let i = 0; i < allPts.length; i++) {
+        for (let j = i+1; j < allPts.length; j++) {
+          const [x1,y1] = allPts[i], [x2,y2] = allPts[j];
+          lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="grid-line" opacity="0.3"/>`;
+        }
+      }
+      // Outer hexagon highlight
+      lines += `<polygon points="${outer.map(p => p.join(',')).join(' ')}" class="grid-line" opacity="0.5"/>`;
+      return { lines, nodes: allPts };
+    }
+  },
+  {
+    id: 'star-of-david',
+    name: 'Star of David',
+    desc: 'As above, so below',
+    iconPath: '<polygon points="20,5 30,22 10,22" fill="none" stroke="currentColor" stroke-width="0.8"/><polygon points="20,35 10,18 30,18" fill="none" stroke="currentColor" stroke-width="0.8"/>',
+    build: () => {
+      const r = 200;
+      const tri1 = ring(C, C, r, 3, -Math.PI/2);
+      const tri2 = ring(C, C, r, 3, Math.PI/2);
+      let lines = `<polygon points="${tri1.map(p=>p.join(',')).join(' ')}" class="grid-line"/>`;
+      lines += `<polygon points="${tri2.map(p=>p.join(',')).join(' ')}" class="grid-line"/>`;
+      lines += `<circle cx="${C}" cy="${C}" r="${r}" class="grid-line" opacity="0.3"/>`;
+      const innerHex = ring(C, C, r/2, 6, -Math.PI/2);
+      const nodes = [[C, C], ...tri1, ...tri2, ...innerHex];
+      return { lines, nodes };
+    }
+  },
+  {
+    id: 'sri-yantra',
+    name: 'Sri Yantra',
+    desc: 'Cosmic union',
+    iconPath: '<polygon points="20,8 32,30 8,30" fill="none" stroke="currentColor" stroke-width="0.7"/><polygon points="20,32 8,12 32,12" fill="none" stroke="currentColor" stroke-width="0.7"/><polygon points="20,14 28,28 12,28" fill="none" stroke="currentColor" stroke-width="0.5"/><polygon points="20,28 12,14 28,14" fill="none" stroke="currentColor" stroke-width="0.5"/><circle cx="20" cy="21" r="2" fill="none" stroke="currentColor" stroke-width="0.5"/>',
+    build: () => {
+      const lines = [];
+      const triSizes = [220, 180, 140, 100, 70];
+      triSizes.forEach((size, i) => {
+        const offset = i * 5;
+        const upTri = ring(C, C + offset, size, 3, -Math.PI/2);
+        const downTri = ring(C, C - offset/2, size * 0.85, 3, Math.PI/2);
+        lines.push(`<polygon points="${upTri.map(p=>p.join(',')).join(' ')}" class="grid-line"/>`);
+        if (i < 4) lines.push(`<polygon points="${downTri.map(p=>p.join(',')).join(' ')}" class="grid-line"/>`);
+      });
+      // Surrounding lotus circles
+      lines.push(`<circle cx="${C}" cy="${C}" r="240" class="grid-line" opacity="0.3"/>`);
+      lines.push(`<circle cx="${C}" cy="${C}" r="255" class="grid-line" opacity="0.2"/>`);
+      // Bindu
+      lines.push(`<circle cx="${C}" cy="${C}" r="4" fill="var(--gold)" opacity="0.8"/>`);
+
+      const nodes = [
+        [C, C],
+        ...ring(C, C, 220, 3, -Math.PI/2),
+        ...ring(C, C, 220, 3, Math.PI/2),
+        ...ring(C, C, 140, 6, 0),
+        ...ring(C, C, 80, 4, -Math.PI/4)
+      ];
+      return { lines: lines.join(''), nodes };
+    }
+  },
+  {
+    id: 'tree-of-life',
+    name: 'Tree of Life',
+    desc: 'Ten emanations',
+    iconPath: '<circle cx="20" cy="6" r="2.5" fill="none" stroke="currentColor"/><circle cx="13" cy="13" r="2.5" fill="none" stroke="currentColor"/><circle cx="27" cy="13" r="2.5" fill="none" stroke="currentColor"/><circle cx="20" cy="18" r="2.5" fill="none" stroke="currentColor"/><circle cx="13" cy="23" r="2.5" fill="none" stroke="currentColor"/><circle cx="27" cy="23" r="2.5" fill="none" stroke="currentColor"/><circle cx="20" cy="28" r="2.5" fill="none" stroke="currentColor"/><circle cx="13" cy="33" r="2.5" fill="none" stroke="currentColor"/><circle cx="27" cy="33" r="2.5" fill="none" stroke="currentColor"/><circle cx="20" cy="36" r="2.5" fill="none" stroke="currentColor"/>',
+    build: () => {
+      // 10 sephiroth positions
+      const positions = [
+        [C, 60],         // 1 Keter
+        [C - 90, 130],   // 2 Chokmah
+        [C + 90, 130],   // 3 Binah
+        [C - 90, 230],   // 4 Chesed
+        [C + 90, 230],   // 5 Geburah
+        [C, 280],        // 6 Tiferet
+        [C - 90, 360],   // 7 Netzach
+        [C + 90, 360],   // 8 Hod
+        [C, 410],        // 9 Yesod
+        [C, 510]         // 10 Malkuth
+      ];
+      // Paths between sephiroth (22 paths)
+      const pathPairs = [
+        [0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[1,5],[2,5],[3,5],[4,5],
+        [3,6],[4,7],[5,6],[5,7],[6,7],[5,8],[6,8],[7,8],[8,9],[3,7],[4,6],[0,5]
+      ];
+      let lines = '';
+      pathPairs.forEach(([a,b]) => {
+        const [x1,y1] = positions[a], [x2,y2] = positions[b];
+        lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="grid-line"/>`;
+      });
+      positions.forEach(([x,y]) => {
+        lines += `<circle cx="${x}" cy="${y}" r="22" fill="rgba(10,6,18,0.6)" stroke="var(--gold)" stroke-width="0.8" opacity="0.5"/>`;
+      });
+      return { lines, nodes: positions };
+    }
+  },
+  {
+    id: 'vesica-piscis',
+    name: 'Vesica Piscis',
+    desc: 'Sacred womb',
+    iconPath: '<circle cx="15" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="25" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="0.8"/>',
+    build: () => {
+      const r = 150;
+      const offset = r / 2;
+      let lines = '';
+      lines += `<circle cx="${C - offset}" cy="${C}" r="${r}" class="grid-line"/>`;
+      lines += `<circle cx="${C + offset}" cy="${C}" r="${r}" class="grid-line"/>`;
+      lines += `<circle cx="${C}" cy="${C - offset * Math.sqrt(3)}" r="${r}" class="grid-line" opacity="0.5"/>`;
+      lines += `<circle cx="${C}" cy="${C + offset * Math.sqrt(3)}" r="${r}" class="grid-line" opacity="0.5"/>`;
+      const nodes = [
+        [C, C],
+        [C - offset, C],
+        [C + offset, C],
+        [C, C - offset * Math.sqrt(3)],
+        [C, C + offset * Math.sqrt(3)],
+        [C, C - r * Math.sqrt(3)/2 + 5],
+        [C, C + r * Math.sqrt(3)/2 - 5]
+      ];
+      return { lines, nodes };
+    }
+  },
+  {
+    id: 'pentagram',
+    name: 'Pentagram',
+    desc: 'Five elements',
+    iconPath: '<polygon points="20,5 24,16 36,16 26,23 30,35 20,28 10,35 14,23 4,16 16,16" fill="none" stroke="currentColor" stroke-width="0.8"/>',
+    build: () => {
+      const r = 220;
+      const pts = ring(C, C, r, 5, -Math.PI/2);
+      let lines = `<circle cx="${C}" cy="${C}" r="${r}" class="grid-line" opacity="0.4"/>`;
+      // Star: connect every 2nd point
+      const starPts = [pts[0], pts[2], pts[4], pts[1], pts[3]];
+      lines += `<polygon points="${starPts.map(p=>p.join(',')).join(' ')}" class="grid-line"/>`;
+      lines += `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" class="grid-line" opacity="0.4"/>`;
+      const nodes = [[C, C], ...pts, ...ring(C, C, r * 0.4, 5, Math.PI/2)];
+      return { lines, nodes };
+    }
+  },
+  {
+    id: 'merkaba',
+    name: 'Merkaba',
+    desc: 'Light vehicle',
+    iconPath: '<polygon points="20,4 33,28 7,28" fill="none" stroke="currentColor" stroke-width="0.8"/><polygon points="20,36 7,12 33,12" fill="none" stroke="currentColor" stroke-width="0.8"/>',
+    build: () => {
+      const r = 230;
+      const tri1 = ring(C, C, r, 3, -Math.PI/2);
+      const tri2 = ring(C, C, r, 3, Math.PI/2);
+      let lines = '';
+      lines += `<polygon points="${tri1.map(p=>p.join(',')).join(' ')}" class="grid-line" stroke-width="1.5"/>`;
+      lines += `<polygon points="${tri2.map(p=>p.join(',')).join(' ')}" class="grid-line" stroke-width="1.5"/>`;
+      // Inner connecting lines for 3D effect
+      tri1.forEach(([x1,y1]) => {
+        tri2.forEach(([x2,y2]) => {
+          lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="grid-line" opacity="0.2"/>`;
+        });
+      });
+      lines += `<circle cx="${C}" cy="${C}" r="${r}" class="grid-line" opacity="0.3"/>`;
+      const nodes = [[C, C], ...tri1, ...tri2, ...ring(C, C, r/2, 6, 0)];
+      return { lines, nodes };
+    }
+  },
+  {
+    id: 'spiral',
+    name: 'Golden Spiral',
+    desc: 'Divine proportion',
+    iconPath: '<path d="M20 20 m 0 -3 a 3 3 0 1 1 -3 3 a 5 5 0 1 1 5 -5 a 8 8 0 1 1 -8 8 a 13 13 0 1 1 13 -13" fill="none" stroke="currentColor" stroke-width="0.8"/>',
+    build: () => {
+      // Fibonacci-style spiral
+      const phi = 1.618;
+      let lines = '';
+      let r = 8;
+      let angle = -Math.PI/2;
+      const spiralPath = [];
+      for (let i = 0; i < 200; i++) {
+        const a = angle + i * 0.15;
+        const radius = r * Math.pow(phi, i * 0.05);
+        if (radius > 270) break;
+        spiralPath.push([C + Math.cos(a) * radius, C + Math.sin(a) * radius]);
+      }
+      lines += `<polyline points="${spiralPath.map(p=>p.join(',')).join(' ')}" class="grid-line" stroke-width="1.2" fill="none"/>`;
+      lines += `<circle cx="${C}" cy="${C}" r="270" class="grid-line" opacity="0.3"/>`;
+      // Place nodes along spiral at intervals
+      const nodeIndices = [5, 25, 50, 80, 115, 155, 195];
+      const nodes = [[C, C]];
+      nodeIndices.forEach(i => { if (spiralPath[i]) nodes.push(spiralPath[i]); });
+      return { lines, nodes };
+    }
+  },
+  {
+    id: 'octagram',
+    name: 'Octagram',
+    desc: 'Eight directions',
+    iconPath: '<polygon points="20,4 25,15 36,20 25,25 20,36 15,25 4,20 15,15" fill="none" stroke="currentColor" stroke-width="0.8"/>',
+    build: () => {
+      const r = 230;
+      const pts = ring(C, C, r, 8, -Math.PI/2);
+      let lines = `<circle cx="${C}" cy="${C}" r="${r}" class="grid-line" opacity="0.3"/>`;
+      // Two squares rotated 45°
+      const sq1 = [pts[0], pts[2], pts[4], pts[6]];
+      const sq2 = [pts[1], pts[3], pts[5], pts[7]];
+      lines += `<polygon points="${sq1.map(p=>p.join(',')).join(' ')}" class="grid-line"/>`;
+      lines += `<polygon points="${sq2.map(p=>p.join(',')).join(' ')}" class="grid-line"/>`;
+      // Inner octagon
+      const inner = ring(C, C, r * 0.45, 8, -Math.PI/2);
+      lines += `<polygon points="${inner.map(p=>p.join(',')).join(' ')}" class="grid-line" opacity="0.5"/>`;
+      const nodes = [[C, C], ...pts, ...inner];
+      return { lines, nodes };
+    }
+  },
+  {
+    id: 'freeform',
+    name: 'Freeform',
+    desc: 'Tap anywhere',
+    iconPath: '<circle cx="12" cy="14" r="2" fill="currentColor"/><circle cx="28" cy="11" r="2" fill="currentColor"/><circle cx="20" cy="22" r="2" fill="currentColor"/><circle cx="10" cy="28" r="2" fill="currentColor"/><circle cx="30" cy="28" r="2" fill="currentColor"/><circle cx="22" cy="32" r="2" fill="currentColor"/>',
+    build: () => {
+      // Subtle background guides — concentric rings + crosshairs, very faint
+      let lines = '';
+      [80, 160, 240].forEach(r => {
+        lines += `<circle cx="${C}" cy="${C}" r="${r}" class="grid-line" opacity="0.15"/>`;
+      });
+      lines += `<line x1="${C}" y1="50" x2="${C}" y2="550" class="grid-line" opacity="0.1"/>`;
+      lines += `<line x1="50" y1="${C}" x2="550" y2="${C}" class="grid-line" opacity="0.1"/>`;
+      // No predefined nodes — placement happens anywhere on canvas
+      return { lines, nodes: [], freeform: true };
+    }
+  }
+];
+
+// ---------- STATE ----------
+let state = {
+  selectedCrystal: null,        // crystal id, or null = remove mode
+  removeMode: false,
+  currentGrid: 'flower-of-life',
+  placements: []                // [{crystalId, x, y}]
+};
+
+// ---------- DOM ----------
+const $ = (id) => document.getElementById(id);
+const gridLayer = $('grid-layer');
+const nodesLayer = $('nodes-layer');
+const crystalsLayer = $('crystals-layer');
+const svgDefs = $('svg-defs');
+const canvas = $('grid-canvas');
+
+// ---------- RENDER: CRYSTAL DEFS ----------
+// Inject all crystal SVGs as <symbol>s for re-use
+function buildSymbolDefs() {
+  let defs = '';
+  CRYSTALS.forEach(c => {
+    // Extract inner content of each crystal SVG and put in a <symbol>
+    const inner = c.svg.replace(/<svg[^>]*>/, '').replace(/<\/svg>/, '');
+    defs += `<symbol id="sym-${c.id}" viewBox="0 0 100 100">${inner}</symbol>`;
+  });
+  // Glow filter
+  defs += `<filter id="crystal-glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>`;
+  svgDefs.innerHTML = defs;
+}
+
+// ---------- RENDER: CRYSTAL PALETTE ----------
+function renderCrystalsPalette() {
+  const scroll = $('crystals-scroll');
+  scroll.innerHTML = CRYSTALS.map(c => `
+    <div class="crystal-card" data-crystal="${c.id}">
+      ${c.svg}
+      <div class="name">${c.name}</div>
+    </div>
+  `).join('');
+  attachPaletteDrag();
+}
+
+// ---------- RENDER: GRIDS LIST ----------
+function renderGridsList() {
+  const list = $('grids-list');
+  list.innerHTML = GRIDS.map(g => `
+    <div class="grid-option ${g.id === state.currentGrid ? 'active' : ''}" data-grid="${g.id}">
+      <svg viewBox="0 0 40 40" style="color: var(--gold);">${g.iconPath}</svg>
+      <div class="label">${g.name}</div>
+    </div>
+  `).join('');
+  list.querySelectorAll('.grid-option').forEach(opt => {
+    opt.addEventListener('click', () => selectGrid(opt.dataset.grid));
+  });
+}
+
+// ---------- SELECT / TOGGLE ----------
+function selectCrystal(id) {
+  // Toggle: if already selected, deselect
+  if (state.selectedCrystal === id && !state.removeMode) {
+    state.selectedCrystal = null;
+  } else {
+    state.selectedCrystal = id;
+    state.removeMode = false;
+  }
+  updateSelectedBar();
+  document.querySelectorAll('.crystal-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.crystal === state.selectedCrystal);
+  });
+}
+
+function selectGrid(id) {
+  state.currentGrid = id;
+  // Auto-clear placements when switching grids (different node layouts)
+  state.placements = [];
+  renderGrid();
+  renderGridsList();
+  const grid = GRIDS.find(g => g.id === id);
+  $('grid-badge').innerHTML = `<span class="small">Grid</span>${grid.name}`;
+}
+
+function updateSelectedBar() {
+  const bar = $('selected-bar');
+  if (state.removeMode) {
+    bar.innerHTML = `<span class="clear-mode">✦ Tap a crystal to remove</span>`;
+  } else if (state.selectedCrystal) {
+    const c = CRYSTALS.find(x => x.id === state.selectedCrystal);
+    bar.innerHTML = `<span style="opacity:0.7;">Placing ·</span> <span class="crystal-name">${c.name}</span>`;
+  } else {
+    bar.innerHTML = `<span style="opacity:0.6;">Tap or drag a crystal onto the grid</span>`;
+  }
+}
+
+// ---------- RENDER: GRID + NODES + PLACEMENTS ----------
+function renderGrid() {
+  const grid = GRIDS.find(g => g.id === state.currentGrid);
+  const built = grid.build();
+  gridLayer.innerHTML = built.lines;
+
+  // Render nodes (placement targets)
+  if (built.freeform) {
+    nodesLayer.innerHTML = '';
+    canvas.style.cursor = state.selectedCrystal ? 'crosshair' : 'default';
+  } else {
+    canvas.style.cursor = '';
+    nodesLayer.innerHTML = built.nodes.map((n, i) => {
+      // Hide node if a crystal is placed there
+      const occupied = state.placements.some(p =>
+        Math.abs(p.x - n[0]) < 5 && Math.abs(p.y - n[1]) < 5
+      );
+      return `<circle class="grid-node ${occupied ? 'has-crystal' : ''}"
+                cx="${n[0]}" cy="${n[1]}" r="14"
+                data-node-x="${n[0]}" data-node-y="${n[1]}" />`;
+    }).join('');
+
+    nodesLayer.querySelectorAll('.grid-node').forEach(node => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const x = parseFloat(node.dataset.nodeX);
+        const y = parseFloat(node.dataset.nodeY);
+        handleNodeTap(x, y);
+      });
+    });
+  }
+
+  renderPlacements();
+}
+
+function renderPlacements() {
+  crystalsLayer.innerHTML = state.placements.map((p, i) => `
+    <use href="#sym-${p.crystalId}"
+         x="${p.x - 28}" y="${p.y - 28}" width="56" height="56"
+         class="placed-crystal"
+         data-placement-idx="${i}"
+         filter="url(#crystal-glow)" />
+  `).join('');
+  attachPlacedDrag();
+}
+
+function handleNodeTap(x, y) {
+  if (!state.selectedCrystal) {
+    showToast('Select a crystal first');
+    return;
+  }
+  // Replace if already there
+  state.placements = state.placements.filter(p =>
+    !(Math.abs(p.x - x) < 5 && Math.abs(p.y - y) < 5)
+  );
+  state.placements.push({ crystalId: state.selectedCrystal, x, y });
+  renderGrid();
+}
+
+function handleCrystalTap(idx) {
+  if (state.selectedCrystal) {
+    // Replace this crystal with selected one
+    const placement = state.placements[idx];
+    placement.crystalId = state.selectedCrystal;
+    renderPlacements();
+  } else {
+    // Remove
+    state.placements.splice(idx, 1);
+    renderGrid();
+  }
+}
+
+// ---------- FREEFORM PLACEMENT ----------
+canvas.addEventListener('click', (e) => {
+  const grid = GRIDS.find(g => g.id === state.currentGrid);
+  const built = grid.build();
+  if (!built.freeform) return;
+  if (!state.selectedCrystal) {
+    showToast('Select a crystal first');
+    return;
+  }
+  // Don't trigger if we tapped an existing crystal
+  if (e.target.classList.contains('placed-crystal')) return;
+  const pt = canvas.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const ctm = canvas.getScreenCTM().inverse();
+  const svgP = pt.matrixTransform(ctm);
+  // Clamp inside outer ring
+  const dx = svgP.x - C, dy = svgP.y - C;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  if (dist > 270) {
+    const ratio = 270 / dist;
+    svgP.x = C + dx * ratio;
+    svgP.y = C + dy * ratio;
+  }
+  state.placements.push({ crystalId: state.selectedCrystal, x: svgP.x, y: svgP.y });
+  renderPlacements();
+});
+
+// ---------- DRAG AND DROP ----------
+// Two drag sources: palette crystal cards, and placed crystals on the canvas.
+// Drop targets: grid nodes (snap), freeform canvas (free position), or off-canvas (delete for placed crystals).
+
+let drag = null; // { source: 'palette'|'placed', crystalId, placementIdx?, ghostEl, startX, startY, moved }
+const DRAG_THRESHOLD = 5; // pixels before a drag activates (so taps still work)
+
+function clientToSVG(clientX, clientY) {
+  const pt = canvas.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  return pt.matrixTransform(canvas.getScreenCTM().inverse());
+}
+
+function clampToGrid(x, y) {
+  const dx = x - C, dy = y - C;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  if (dist > 270) {
+    const ratio = 270 / dist;
+    return [C + dx * ratio, C + dy * ratio];
+  }
+  return [x, y];
+}
+
+function findNearestNode(x, y, maxDist = 40) {
+  const grid = GRIDS.find(g => g.id === state.currentGrid);
+  const built = grid.build();
+  if (built.freeform) return null;
+  let best = null, bestDist = maxDist;
+  built.nodes.forEach(n => {
+    const d = Math.hypot(x - n[0], y - n[1]);
+    if (d < bestDist) { bestDist = d; best = n; }
+  });
+  return best;
+}
+
+function createGhost(crystalId, clientX, clientY) {
+  const c = CRYSTALS.find(x => x.id === crystalId);
+  const ghost = document.createElement('div');
+  ghost.className = 'drag-ghost';
+  ghost.innerHTML = c.svg;
+  ghost.style.left = clientX + 'px';
+  ghost.style.top = clientY + 'px';
+  document.body.appendChild(ghost);
+  return ghost;
+}
+
+function moveGhost(ghost, clientX, clientY) {
+  ghost.style.left = clientX + 'px';
+  ghost.style.top = clientY + 'px';
+}
+
+function isOverCanvas(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return clientX >= rect.left && clientX <= rect.right &&
+         clientY >= rect.top && clientY <= rect.bottom;
+}
+
+function highlightNodeUnder(clientX, clientY) {
+  // Clear any existing highlight
+  document.querySelectorAll('.grid-node.drag-target').forEach(n => n.classList.remove('drag-target'));
+  if (!isOverCanvas(clientX, clientY)) return;
+  const svgP = clientToSVG(clientX, clientY);
+  const nearest = findNearestNode(svgP.x, svgP.y, 40);
+  if (nearest) {
+    const nodeEl = nodesLayer.querySelector(
+      `.grid-node[data-node-x="${nearest[0]}"][data-node-y="${nearest[1]}"]`
+    );
+    if (nodeEl) nodeEl.classList.add('drag-target');
+  }
+}
+
+function startDragFromPalette(card, clientX, clientY) {
+  drag = {
+    source: 'palette',
+    crystalId: card.dataset.crystal,
+    ghostEl: null,
+    startX: clientX,
+    startY: clientY,
+    moved: false,
+    cardEl: card
+  };
+}
+
+function startDragFromPlaced(el, clientX, clientY) {
+  const idx = parseInt(el.dataset.placementIdx);
+  const placement = state.placements[idx];
+  drag = {
+    source: 'placed',
+    crystalId: placement.crystalId,
+    placementIdx: idx,
+    ghostEl: null,
+    startX: clientX,
+    startY: clientY,
+    moved: false,
+    placedEl: el
+  };
+}
+
+function onPointerMove(e) {
+  if (!drag) return;
+  const dx = e.clientX - drag.startX;
+  const dy = e.clientY - drag.startY;
+
+  if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+
+  if (!drag.moved) {
+    drag.moved = true;
+    drag.ghostEl = createGhost(drag.crystalId, e.clientX, e.clientY);
+    if (drag.source === 'placed' && drag.placedEl) {
+      drag.placedEl.classList.add('dragging');
+    }
+  }
+
+  moveGhost(drag.ghostEl, e.clientX, e.clientY);
+  highlightNodeUnder(e.clientX, e.clientY);
+}
+
+function onPointerUp(e) {
+  if (!drag) return;
+  const wasMoved = drag.moved;
+  const ghostEl = drag.ghostEl;
+  const dragData = drag;
+  drag = null;
+
+  // Clean up
+  if (ghostEl) ghostEl.remove();
+  document.querySelectorAll('.grid-node.drag-target').forEach(n => n.classList.remove('drag-target'));
+  if (dragData.placedEl) dragData.placedEl.classList.remove('dragging');
+
+  if (!wasMoved) {
+    // Treat as a tap — fire the corresponding click behavior
+    if (dragData.source === 'palette') {
+      selectCrystal(dragData.crystalId);
+    } else if (dragData.source === 'placed') {
+      handleCrystalTap(dragData.placementIdx);
+    }
+    return;
+  }
+
+  // Was a real drag — handle drop
+  if (!isOverCanvas(e.clientX, e.clientY)) {
+    // Dropped off canvas
+    if (dragData.source === 'placed') {
+      // Remove
+      state.placements.splice(dragData.placementIdx, 1);
+      renderGrid();
+      showToast('Removed');
+    }
+    return;
+  }
+
+  const svgP = clientToSVG(e.clientX, e.clientY);
+  const grid = GRIDS.find(g => g.id === state.currentGrid);
+  const built = grid.build();
+
+  let dropX, dropY;
+  if (built.freeform) {
+    [dropX, dropY] = clampToGrid(svgP.x, svgP.y);
+  } else {
+    const nearest = findNearestNode(svgP.x, svgP.y, 50);
+    if (!nearest) {
+      // No node within range — for placed crystals this means cancel; for palette this means show hint
+      if (dragData.source === 'palette') {
+        showToast('Drop closer to a node');
+      }
+      return;
+    }
+    [dropX, dropY] = nearest;
+  }
+
+  if (dragData.source === 'palette') {
+    // Replace any crystal already at this exact spot, then add
+    state.placements = state.placements.filter(p =>
+      !(Math.abs(p.x - dropX) < 5 && Math.abs(p.y - dropY) < 5)
+    );
+    state.placements.push({ crystalId: dragData.crystalId, x: dropX, y: dropY });
+    renderGrid();
+  } else {
+    // Move existing placement. Remove any OTHER crystal at the destination first.
+    const movingPlacement = state.placements[dragData.placementIdx];
+    if (movingPlacement) {
+      state.placements = state.placements.filter((p, i) =>
+        i === dragData.placementIdx ||
+        !(Math.abs(p.x - dropX) < 5 && Math.abs(p.y - dropY) < 5)
+      );
+      // Find the moving placement again (its index may have shifted) and update position
+      const idx = state.placements.indexOf(movingPlacement);
+      if (idx !== -1) {
+        state.placements[idx].x = dropX;
+        state.placements[idx].y = dropY;
+      }
+      renderGrid();
+    }
+  }
+}
+
+// Attach drag start handlers (delegated/re-attached on render)
+function attachPaletteDrag() {
+  document.querySelectorAll('.crystal-card').forEach(card => {
+    card.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      card.setPointerCapture?.(e.pointerId);
+      startDragFromPalette(card, e.clientX, e.clientY);
+    });
+  });
+}
+
+function attachPlacedDrag() {
+  crystalsLayer.querySelectorAll('.placed-crystal').forEach(el => {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      el.setPointerCapture?.(e.pointerId);
+      startDragFromPlaced(el, e.clientX, e.clientY);
+    });
+  });
+}
+
+// Global pointer move/up — single listeners
+document.addEventListener('pointermove', onPointerMove);
+document.addEventListener('pointerup', onPointerUp);
+document.addEventListener('pointercancel', onPointerUp);
+
+// ---------- TABS ----------
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    $(`tab-${tab.dataset.tab}`).classList.add('active');
+  });
+});
+
+// ---------- ACTIONS ----------
+$('btn-clear').addEventListener('click', () => {
+  if (state.placements.length === 0) {
+    showToast('Already empty');
+    return;
+  }
+  state.placements = [];
+  renderGrid();
+  showToast('Grid cleared');
+});
+
+$('btn-save').addEventListener('click', () => {
+  if (state.placements.length === 0) {
+    showToast('Place crystals first');
+    return;
+  }
+  $('save-name').value = '';
+  openModal('save-modal');
+  setTimeout(() => $('save-name').focus(), 100);
+});
+
+$('confirm-save').addEventListener('click', () => {
+  const name = $('save-name').value.trim() || 'Untitled Grid';
+  saveGrid(name);
+  closeModal('save-modal');
+  showToast('Grid saved ✦');
+});
+
+$('btn-share').addEventListener('click', async () => {
+  if (state.placements.length === 0) {
+    showToast('Build a grid first');
+    return;
+  }
+  await shareGrid();
+});
+
+// ---------- SAVE / LOAD ----------
+const STORAGE_KEY = 'gridz_saved';
+
+function getSavedGrids() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch { return []; }
+}
+
+function saveGrid(name) {
+  const saved = getSavedGrids();
+  saved.unshift({
+    id: Date.now().toString(),
+    name,
+    grid: state.currentGrid,
+    placements: state.placements,
+    date: new Date().toISOString()
+  });
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch (e) {
+    showToast('Could not save (storage full)');
+  }
+}
+
+function loadGrid(id) {
+  const saved = getSavedGrids();
+  const g = saved.find(x => x.id === id);
+  if (!g) return;
+  state.currentGrid = g.grid;
+  state.placements = g.placements;
+  renderGrid();
+  renderGridsList();
+  const gridDef = GRIDS.find(x => x.id === g.grid);
+  $('grid-badge').innerHTML = `<span class="small">Grid</span>${gridDef.name}`;
+  closeModal('load-modal');
+  showToast(`Loaded · ${g.name}`);
+}
+
+function deleteGrid(id) {
+  let saved = getSavedGrids();
+  saved = saved.filter(g => g.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  renderSavedList();
+}
+
+function renderSavedList() {
+  const saved = getSavedGrids();
+  const list = $('saved-list');
+  if (saved.length === 0) {
+    list.innerHTML = `<div class="empty-state">No saved grids yet</div>`;
+    return;
+  }
+  list.innerHTML = saved.map(g => {
+    const date = new Date(g.date);
+    const dateStr = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const gridDef = GRIDS.find(x => x.id === g.grid);
+    return `
+      <div class="saved-item" data-load-id="${g.id}">
+        <div style="flex:1;">
+          <div class="saved-name">${escapeHtml(g.name)}</div>
+          <div class="saved-meta">${gridDef ? gridDef.name : g.grid} · ${dateStr} · ${g.placements.length} crystals</div>
+        </div>
+        <button class="delete-btn" data-delete-id="${g.id}" title="Delete">✕</button>
+      </div>
+    `;
+  }).join('');
+  list.querySelectorAll('.saved-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      if (e.target.dataset.deleteId) return;
+      loadGrid(item.dataset.loadId);
+    });
+  });
+  list.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteGrid(btn.dataset.deleteId);
+    });
+  });
+}
+
+// Load button — long-press save button or add separate? Let's add a hidden trigger.
+// Actually: tap save button briefly to save, but also allow access to saved via... let's add a shortcut.
+// We'll repurpose: clicking the grid badge area opens load modal.
+$('grid-badge').addEventListener('click', () => {
+  renderSavedList();
+  openModal('load-modal');
+});
+$('grid-badge').style.pointerEvents = 'auto';
+$('grid-badge').style.cursor = 'pointer';
+
+// ---------- SHARE ----------
+async function shareGrid() {
+  // Render canvas to PNG
+  const svg = canvas.cloneNode(true);
+  // Inline computed styles aren't preserved — bake colors into the SVG
+  const styleStr = `
+    .grid-line { fill: none; stroke: rgba(212, 168, 90, 0.4); stroke-width: 1; }
+    .grid-node { fill: rgba(212, 168, 90, 0.15); stroke: #d4a85a; stroke-width: 0.8; }
+    .grid-node.has-crystal { fill: transparent; stroke: transparent; }
+  `;
+  const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  styleEl.textContent = styleStr;
+  svg.insertBefore(styleEl, svg.firstChild);
+  // Add bg rect
+  const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bgRect.setAttribute('width', '600');
+  bgRect.setAttribute('height', '600');
+  bgRect.setAttribute('fill', '#0a0612');
+  svg.insertBefore(bgRect, svg.firstChild.nextSibling);
+
+  const svgString = new XMLSerializer().serializeToString(svg);
+  const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(svgBlob);
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+
+  img.onload = async () => {
+    const canvasEl = document.createElement('canvas');
+    canvasEl.width = 1200;
+    canvasEl.height = 1200;
+    const ctx = canvasEl.getContext('2d');
+    ctx.fillStyle = '#0a0612';
+    ctx.fillRect(0, 0, 1200, 1200);
+    ctx.drawImage(img, 0, 0, 1200, 1200);
+    URL.revokeObjectURL(url);
+
+    canvasEl.toBlob(async (blob) => {
+      if (!blob) {
+        showToast('Could not export image');
+        return;
+      }
+      const file = new File([blob], 'gridz.png', { type: 'image/png' });
+      // Try Web Share API first
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'My Crystal Grid',
+            text: 'Built with Gridz ✦'
+          });
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+      // Fallback: download
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = `gridz-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(dlUrl);
+      showToast('Image downloaded ✦');
+    }, 'image/png');
+  };
+
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    showToast('Could not generate image');
+  };
+
+  img.src = url;
+}
+
+// ---------- MODAL HELPERS ----------
+function openModal(id) { $(id).classList.add('show'); }
+function closeModal(id) { $(id).classList.remove('show'); }
+
+document.querySelectorAll('[data-close-modal]').forEach(btn => {
+  btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+});
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+
+// ---------- TOAST ----------
+let toastTimer;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ---------- UTILS ----------
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+// ---------- INIT ----------
+buildSymbolDefs();
+renderCrystalsPalette();
+renderGridsList();
+renderGrid();
+updateSelectedBar();
+
+</script>
+
+</body>
+</html>
